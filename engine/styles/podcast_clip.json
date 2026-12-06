@@ -1,0 +1,73 @@
+{
+  "description": "Vertical podcast clip: speech-first, light jump zooms, big centred highlighted captions, almost no music",
+  "format": {
+    "aspect": "9:16",
+    "fit": "cover",
+    "fps": 30
+  },
+  "pacing": {
+    "pause": 0.5,
+    "pad": 0.12,
+    "min_clip": 0.6,
+    "max_clip": null
+  },
+  "transition": {
+    "type": "cut",
+    "duration": 0.25
+  },
+  "zoom": {
+    "jump_zoom": 1.1,
+    "slow_zoom": null
+  },
+  "captions": {
+    "animation": "word_highlight",
+    "position": "center",
+    "font": "Arial",
+    "font_size_ratio": 0.055,
+    "primary_colour": "#FFFFFF",
+    "highlight_colour": "#00E5FF",
+    "uppercase": true,
+    "max_words_per_line": 3,
+    "outline": 5
+  },
+  "audio": {
+    "mix_preset": "voice_first",
+    "music_db": -26,
+    "sfx_db": -10,
+    "duck_db": 8,
+    "voice_db": 0,
+    "duck": true,
+    "voice_enhance": "auto",
+    "music_volume": 0.05,
+    "loudness": -14,
+    "fade_in": 0.0,
+    "fade_out": 0.5
+  },
+  "color": {
+    "correct": "auto",
+    "look": "clean_bright",
+    "intensity": 0.7
+  },
+  "music": {
+    "mood": [
+      "lofi",
+      "calm"
+    ],
+    "energy": "low",
+    "vocals": false
+  },
+  "sfx_rules": {
+    "on_transition": null,
+    "on_punch_in": null,
+    "on_title": "pop",
+    "min_gap": 5.0
+  },
+  "voice": {
+    "speed": 1.0
+  },
+  "motion": {
+    "intro": null,
+    "lower_third": "speaker_name",
+    "outro": null
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "description": "Widescreen documentary: measured pacing, long dissolves, slow Ken Burns moves, understated captions",
+  "format": {
+    "aspect": "16:9",
+    "fit": "cover",
+    "fps": 25
+  },
+  "pacing": {
+    "pause": 0.9,
+    "pad": 0.25,
+    "min_clip": 1.5,
+    "max_clip": 6.0
+  },
+  "transition": {
+    "type": "dissolve",
+    "duration": 0.7
+  },
+  "zoom": {
+    "jump_zoom": null,
+    "slow_zoom": 1.05
+  },
+  "captions": {
+    "animation": "static",
+    "position": "bottom",
+    "font": "Arial",
+    "font_size_ratio": 0.038,
+    "primary_colour": "#FFFFFF",
+    "uppercase": false,
+    "max_words_per_line": 7
+  },
+  "audio": {
+    "mix_preset": "voice_first",
+    "music_db": -20,
+    "sfx_db": -9,
+    "duck_db": 6,
+    "voice_db": 0,
+    "duck": true,
+    "voice_enhance": "auto",
+    "music_volume": 0.15,
+    "loudness": -16,
+    "fade_in": 1.5,
+    "fade_out": 2.0
+  },
+  "color": {
+    "correct": "auto",
+    "look": "film",
+    "intensity": 0.6
+  },
+  "music": {
+    "mood": [
+      "ambient",
+      "emotional"
+    ],
+    "energy": "low",
+    "vocals": false
+  },
+  "sfx_rules": {
+    "on_transition": null,
+    "on_punch_in": null,
+    "on_title": "boom",
+    "min_gap": 6.0
+  },
+  "voice": {
+    "speed": 0.95
+  },
+  "motion": {
+    "intro": "title_fade",
+    "lower_third": "location",
+    "outro": "title_fade"
+  }
+}

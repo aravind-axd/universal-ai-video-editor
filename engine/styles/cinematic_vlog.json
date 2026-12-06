@@ -1,0 +1,71 @@
+{
+  "description": "Widescreen vlog: longer shots, soft dissolves, slow push-ins, small static captions, music forward",
+  "format": {
+    "aspect": "16:9",
+    "fit": "cover",
+    "fps": 25
+  },
+  "pacing": {
+    "pause": 0.8,
+    "pad": 0.2,
+    "min_clip": 1.2,
+    "max_clip": 4.0
+  },
+  "transition": {
+    "type": "dissolve",
+    "duration": 0.5
+  },
+  "zoom": {
+    "jump_zoom": null,
+    "slow_zoom": 1.06
+  },
+  "captions": {
+    "animation": "static",
+    "position": "bottom",
+    "font": "Arial",
+    "font_size_ratio": 0.04,
+    "primary_colour": "#FFFFFF",
+    "uppercase": false,
+    "max_words_per_line": 6
+  },
+  "audio": {
+    "mix_preset": "music_forward",
+    "music_db": -12,
+    "sfx_db": -6,
+    "duck_db": 6,
+    "voice_db": 0,
+    "duck": true,
+    "voice_enhance": "auto",
+    "music_volume": 0.22,
+    "loudness": -16,
+    "fade_in": 1.0,
+    "fade_out": 1.5
+  },
+  "color": {
+    "correct": "auto",
+    "look": "cinematic",
+    "intensity": 0.8
+  },
+  "music": {
+    "mood": [
+      "cinematic",
+      "warm"
+    ],
+    "energy": "medium",
+    "vocals": false
+  },
+  "sfx_rules": {
+    "on_transition": "whoosh",
+    "on_punch_in": null,
+    "on_title": "boom",
+    "min_gap": 3.0
+  },
+  "voice": {
+    "speed": 0.95
+  },
+  "motion": {
+    "intro": "title_fade",
+    "lower_third": null,
+    "outro": "title_fade"
+  }
+}

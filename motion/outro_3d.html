@@ -1,0 +1,249 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="30" data-duration="3.5">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #060608;
+    --gold: #ffb700;
+    --gold-glow: rgba(255, 183, 0, 0.75);
+    --white: #ffffff;
+    --amber: #ff5500;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: "Impact", "Bebas Neue", sans-serif;
+    overflow: hidden;
+    width: 1080px;
+    height: 1920px;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    perspective: 1400px;
+    overflow: hidden;
+  }
+  #burst-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* Radial Golden Backlight */
+  .backlight {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1000px;
+    height: 1000px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(circle, rgba(255, 183, 0, 0.28) 0%, rgba(255, 85, 0, 0.12) 40%, transparent 70%);
+    filter: blur(50px);
+    z-index: 2;
+    pointer-events: none;
+  }
+  /* Geometric Hexagon Shield in 3D */
+  .hex-shield {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 820px;
+    height: 820px;
+    border: 3px solid rgba(255, 183, 0, 0.3);
+    border-radius: 40px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    z-index: 3;
+    pointer-events: none;
+  }
+  /* 3D World */
+  #world {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transform-style: preserve-3d;
+  }
+  .tagline {
+    font-size: 32px;
+    letter-spacing: 0.5em;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--gold-glow);
+    margin-bottom: 25px;
+    font-weight: 800;
+  }
+  .line-top {
+    font-size: 140px;
+    line-height: 0.9;
+    letter-spacing: 0.04em;
+    color: var(--white);
+    text-shadow: 0 10px 40px rgba(0,0,0,0.9);
+    white-space: nowrap;
+  }
+  .line-mid {
+    font-size: 90px;
+    letter-spacing: 0.25em;
+    color: #c5cbd5;
+    margin: 15px 0;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.9);
+    white-space: nowrap;
+  }
+  .line-hero {
+    font-size: 240px;
+    line-height: 0.85;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    text-shadow: 0 20px 70px rgba(0,0,0,0.95), 0 0 60px var(--gold-glow), 0 0 120px rgba(255, 85, 0, 0.6);
+    position: relative;
+    white-space: nowrap;
+  }
+  .sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 30%, #fff 50%, transparent 70%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .shockwave {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 250px;
+    height: 250px;
+    margin: -125px 0 0 -125px;
+    border: 10px solid var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: #ffffff;
+    opacity: 0;
+    z-index: 30;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,0.9) 95%);
+    z-index: 20;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <canvas id="burst-canvas" width="1080" height="1920"></canvas>
+  <div class="backlight" id="backlight"></div>
+  <div class="hex-shield" id="shield"></div>
+  <div class="shockwave" id="shockwave"></div>
+  <div id="world">
+    <div class="tagline" id="tag">// FINAL REPS //</div>
+    <div class="line-top" id="l1">DON'T STOP</div>
+    <div class="line-mid" id="l2">UNTIL YOU'RE</div>
+    <div class="line-hero" id="l3">
+      <span>PROUD.</span>
+      <span class="sheen" id="sheen">PROUD.</span>
+    </div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <div class="vignette"></div>
+</div>
+
+<script>
+// Golden Particle Sparks & Embers
+const canvas = document.getElementById('burst-canvas');
+const ctx = canvas.getContext('2d');
+const sparks = [];
+
+for (let i = 0; i < 90; i++) {
+  sparks.push({
+    x: 540,
+    y: 960,
+    vx: (Math.random() - 0.5) * 16,
+    vy: (Math.random() - 0.5) * 16 - 2,
+    size: Math.random() * 5 + 2,
+    alpha: 0,
+    color: Math.random() > 0.4 ? '#ffb700' : '#ff5500'
+  });
+}
+
+function updateSparks(active) {
+  ctx.clearRect(0, 0, 1080, 1920);
+  sparks.forEach(s => {
+    if (active) {
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.15; // gravity
+      s.alpha = Math.max(0, s.alpha - 0.012);
+    }
+    if (s.alpha > 0) {
+      ctx.fillStyle = s.color;
+      ctx.globalAlpha = s.alpha;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = s.color;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+  ctx.globalAlpha = 1.0;
+}
+
+let burstActive = false;
+gm.onFrame((time) => {
+  if (time >= 0.8) {
+    if (!burstActive) {
+      burstActive = true;
+      sparks.forEach(s => s.alpha = 1.0);
+    }
+  }
+  updateSparks(burstActive);
+});
+
+gm.camera('#world')
+  .shot(0, { scale: 0.88, z: -300 })
+  .shot(0.35, { scale: 1.02, z: 0, duration: 0.35, ease: 'power4.out' })
+  .shot(0.85, { scale: 1.18, z: 150, duration: 0.25, ease: 'back.out(2.2)' })
+  .shot(2.6, { scale: 1.28, z: 240, duration: 0.9, ease: 'sine.inOut' })
+  .shake(0.35, { amount: 16, duration: 0.3 })
+  .shake(0.85, { amount: 28, duration: 0.5 });
+
+gm.timeline('.scene')
+  .fromTo('#flash', { opacity: 0.75 }, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 0)
+  .fromTo('#shield', { rotate: 45, scale: 0.7 }, { rotate: 105, scale: 1.15, duration: 3.5, ease: 'sine.inOut' }, 0)
+  .fromTo('#tag', { opacity: 0, y: -30 }, { opacity: 1, y: 0, duration: 0.35, ease: 'expo.out' }, 0.05)
+  // DON'T STOP punches in at 0.15s
+  .fromTo('#l1',
+    { scale: 2.8, opacity: 0, filter: 'blur(20px)', z: 500 },
+    { scale: 1, opacity: 1, filter: 'blur(0px)', z: 0, duration: 0.35, ease: 'power4.in' }, 0.05)
+  // UNTIL YOU'RE tracks in at 0.45s
+  .fromTo('#l2',
+    { opacity: 0, scale: 0.7, filter: 'blur(10px)' },
+    { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.3, ease: 'expo.out' }, 0.45)
+  // PROUD. SLAMS IN MASSIVE AT 0.85s (climax)
+  .fromTo('#l3',
+    { scale: 3.8, opacity: 0, filter: 'blur(35px)', z: 800 },
+    { scale: 1, opacity: 1, filter: 'blur(0px)', z: 0, duration: 0.35, ease: 'power4.in' }, 0.7)
+  .fromTo('#shockwave',
+    { scale: 0.2, opacity: 1 },
+    { scale: 6.0, opacity: 0, duration: 0.7, ease: 'power3.out' }, 0.85)
+  .fromTo('#flash', { opacity: 0.85 }, { opacity: 0, duration: 0.35, ease: 'power2.out' }, 0.85)
+  .fromTo('#sheen', { backgroundPosition: '200% 0' }, { backgroundPosition: '-200% 0', duration: 1.2, ease: 'sine.inOut' }, 0.95);
+</script>
+</body>
+</html>

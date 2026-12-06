@@ -1,0 +1,41 @@
+# --- Your media: kept local, never pushed ---
+reference/*
+raw_footage/*
+voiceovers/*
+music/*
+sound_effects/*
+output/*
+project_files/*
+styles/*
+assets/*
+!assets/fonts/
+assets/fonts/*
+!*/.gitkeep
+!assets/fonts/.gitkeep
+
+# --- Generated test media ---
+tests/sandbox/
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# --- Node / motion graphics ---
+node_modules/
+snapshots/
+out/
+.gm-parts/
+
+# --- Local settings and secrets ---
+.claude/settings.local.json
+.env
+*.env
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

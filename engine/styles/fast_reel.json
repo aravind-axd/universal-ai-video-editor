@@ -1,0 +1,74 @@
+{
+  "description": "Short-form vertical: tight jump cuts, punch-ins, bold centred pop captions, ducked upbeat music",
+  "format": {
+    "aspect": "9:16",
+    "fit": "cover",
+    "fps": 30
+  },
+  "pacing": {
+    "pause": 0.35,
+    "pad": 0.08,
+    "min_clip": 0.5,
+    "max_clip": 2.5
+  },
+  "transition": {
+    "type": "cut",
+    "duration": 0.25
+  },
+  "zoom": {
+    "jump_zoom": 1.15,
+    "slow_zoom": null
+  },
+  "captions": {
+    "animation": "pop",
+    "position": "center",
+    "font": "Arial",
+    "font_size_ratio": 0.05,
+    "primary_colour": "#FFFFFF",
+    "highlight_colour": "#FFD400",
+    "emphasis_colour": "#00E5FF",
+    "uppercase": true,
+    "max_words_per_line": 3,
+    "outline": 5
+  },
+  "audio": {
+    "mix_preset": "punchy_sfx",
+    "music_db": -14,
+    "sfx_db": -3,
+    "duck_db": 6,
+    "voice_db": 0,
+    "duck": true,
+    "voice_enhance": "auto",
+    "music_volume": 0.12,
+    "loudness": -14,
+    "fade_in": 0.0,
+    "fade_out": 0.3
+  },
+  "color": {
+    "correct": "auto",
+    "look": "vibrant",
+    "intensity": 0.8
+  },
+  "music": {
+    "mood": [
+      "upbeat",
+      "energetic"
+    ],
+    "energy": "high",
+    "vocals": false
+  },
+  "sfx_rules": {
+    "on_transition": "whoosh",
+    "on_punch_in": "punch",
+    "on_title": "riser",
+    "min_gap": 1.5
+  },
+  "voice": {
+    "speed": 1.1
+  },
+  "motion": {
+    "intro": "kinetic_title",
+    "lower_third": null,
+    "outro": "logo_pop"
+  }
+}

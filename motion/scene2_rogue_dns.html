@@ -1,0 +1,416 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="30" data-duration="29.5">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #05050d;
+    --red: #ef4444;
+    --red-glow: rgba(239, 68, 68, 0.7);
+    --cyan: #00f0ff;
+    --cyan-glow: rgba(0, 240, 255, 0.6);
+    --gold: #f59e0b;
+    --dark-surface: #0f172a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: #ffffff;
+    font-family: "Space Grotesk", Inter, sans-serif;
+    overflow: hidden;
+    width: 1080px;
+    height: 1920px;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    perspective: 1600px;
+    background: radial-gradient(ellipse at 50% 45%, #18081c 0%, #05050d 80%);
+    overflow: hidden;
+  }
+  #bg-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .tech-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(239, 68, 68, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(239, 68, 68, 0.05) 1px, transparent 1px);
+    background-size: 70px 70px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* 3D World */
+  #world {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    transform-style: preserve-3d;
+  }
+
+  /* Fixed HUD outside camera world so it never clips */
+  .hud-bar {
+    position: absolute;
+    top: 90px;
+    left: 80px;
+    right: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(239, 68, 68, 0.4);
+    padding-bottom: 24px;
+    z-index: 50;
+  }
+  .hud-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: var(--red);
+    text-transform: uppercase;
+    text-shadow: 0 0 16px var(--red-glow);
+  }
+  .hud-status {
+    font-size: 24px;
+    font-family: "JetBrains Mono", monospace;
+    color: #f87171;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .status-dot {
+    width: 16px;
+    height: 16px;
+    background: var(--red);
+    border-radius: 50%;
+    box-shadow: 0 0 14px var(--red);
+  }
+
+  /* 3D Smartphone Container */
+  #phone-rig {
+    position: absolute;
+    top: 420px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 600px;
+    height: 1000px;
+    transform-style: preserve-3d;
+    z-index: 25;
+  }
+  .phone-body {
+    position: absolute;
+    inset: 0;
+    background: #090d16;
+    border: 5px solid #334155;
+    border-radius: 64px;
+    box-shadow: 
+      0 0 0 4px #1e293b,
+      0 40px 100px rgba(0, 0, 0, 0.9),
+      0 0 50px rgba(0, 240, 255, 0.25);
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+  /* Phone Notch */
+  .phone-notch {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 180px;
+    height: 34px;
+    background: #000000;
+    border-radius: 20px;
+    z-index: 30;
+  }
+  .phone-screen {
+    position: absolute;
+    inset: 12px;
+    background: #020617;
+    border-radius: 52px;
+    padding: 60px 36px 36px 36px;
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .screen-header {
+    font-size: 32px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 10px;
+  }
+  .setting-row {
+    background: #0f172a;
+    border: 1.5px solid #1e293b;
+    border-radius: 18px;
+    padding: 20px 24px;
+  }
+  .setting-label {
+    font-size: 22px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .setting-val {
+    font-size: 26px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .rogue-input {
+    border-color: var(--red);
+    background: rgba(239, 68, 68, 0.12);
+  }
+  .rogue-input .setting-val {
+    color: #f87171;
+  }
+
+  /* Exploded Layer Effect */
+  #layer-hardware {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.9);
+    border: 3px solid rgba(0, 240, 255, 0.5);
+    border-radius: 64px;
+    transform: translateZ(-140px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .circuit-label {
+    font-size: 30px;
+    font-family: "JetBrains Mono", monospace;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+
+  /* Warning Cards Floating in 3D */
+  .hud-card {
+    position: absolute;
+    width: 940px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(15, 10, 25, 0.92);
+    border: 2px solid rgba(239, 68, 68, 0.6);
+    border-radius: 28px;
+    padding: 36px 44px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(239, 68, 68, 0.3);
+    backdrop-filter: blur(20px);
+    z-index: 40;
+  }
+  #card-trap {
+    bottom: 180px;
+  }
+  #card-adblock {
+    top: 200px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 14px;
+  }
+  .badge-danger {
+    padding: 8px 20px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 2px solid var(--red);
+    border-radius: 10px;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--red);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .card-title {
+    font-size: 40px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .card-body {
+    font-size: 30px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .danger-text {
+    color: #f87171;
+    font-weight: 700;
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <canvas id="bg-canvas" width="1080" height="1920"></canvas>
+  <div class="tech-grid"></div>
+
+  <div class="hud-bar">
+    <div class="hud-title">ATTACK VECTOR // MAN-IN-THE-MIDDLE</div>
+    <div class="hud-status">
+      <div class="status-dot"></div>
+      <span>HIJACK ACTIVE</span>
+    </div>
+  </div>
+
+  <div id="world">
+    <!-- Top Explanatory Card -->
+    <div id="card-adblock" class="hud-card">
+      <div class="card-head">
+        <span class="badge-danger" style="border-color:#f59e0b; color:#f59e0b; background:rgba(245, 158, 11, 0.2)">THE TRAP</span>
+        <span class="card-title">ROGUE AD-BLOCKER</span>
+      </div>
+      <div class="card-body">
+        To block gaming ads, users copy a <span class="danger-text">Custom Private DNS</span> into their phone settings.
+      </div>
+    </div>
+
+    <!-- 3D Smartphone Container -->
+    <div id="phone-rig">
+      <!-- Hardware Layer in 3D Depth -->
+      <div id="layer-hardware">
+        <div class="circuit-label">MODEM // BASEBAND // STACK</div>
+      </div>
+
+      <!-- Smartphone Frame & Screen -->
+      <div class="phone-body">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="screen-header">Network Settings</div>
+          
+          <div class="setting-row">
+            <div class="setting-label">Connection Mode</div>
+            <div class="setting-val" style="white-space:nowrap">Wi-Fi &amp; 5G Network</div>
+          </div>
+
+          <div class="setting-row rogue-input">
+            <div class="setting-label">Private DNS Provider</div>
+            <div class="setting-val">dns.adblocker-fast.xyz</div>
+          </div>
+
+          <div class="setting-row rogue-input" style="border-style:dashed;">
+            <div class="setting-label">Routing Status</div>
+            <div class="setting-val" style="color:var(--red)">INTERCEPTED -&gt; ATTACKER</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Explanatory Card -->
+    <div id="card-trap" class="hud-card">
+      <div class="card-head">
+        <span class="badge-danger">EXPLOIT DETAILS</span>
+        <span class="card-title">DNS CACHE POISONING</span>
+      </div>
+      <div class="card-body">
+        All network queries are diverted through the attacker's server. <span class="danger-text">Browsing history, login attempts, and app data</span> are recorded in real-time.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Background 3D Particle Flow & Laser Vortex
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+
+const nodes = [];
+for (let i = 0; i < 45; i++) {
+  nodes.push({
+    x: Math.random() * 1080,
+    y: Math.random() * 1920,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: Math.random() * 2 + 1.5,
+    size: Math.random() * 4 + 2,
+    alpha: Math.random() * 0.7 + 0.3
+  });
+}
+
+function drawBackground(t) {
+  ctx.clearRect(0, 0, 1080, 1920);
+
+  // Red alert ambient glow in background
+  const glowGrad = ctx.createRadialGradient(540, 960, 100, 540, 960, 700);
+  const pulse = Math.sin(t * 3.5) * 0.15 + 0.35;
+  glowGrad.addColorStop(0, `rgba(239, 68, 68, ${pulse})`);
+  glowGrad.addColorStop(0.6, 'rgba(15, 10, 25, 0.2)');
+  glowGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(0, 0, 1080, 1920);
+
+  // Falling data packets
+  for (let n of nodes) {
+    n.y += n.vy;
+    n.x += n.vx;
+    if (n.y > 1920) n.y = 0;
+    if (n.x < 0) n.x = 1080;
+    if (n.x > 1080) n.x = 0;
+
+    ctx.fillStyle = `rgba(239, 68, 68, ${n.alpha})`;
+    ctx.shadowColor = '#ef4444';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Intercept beam lines
+  ctx.strokeStyle = 'rgba(239, 68, 68, 0.3)';
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([10, 15]);
+  ctx.beginPath();
+  ctx.moveTo(100, 400);
+  ctx.lineTo(540, 960);
+  ctx.lineTo(980, 400);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+gm.onFrame((t) => {
+  drawBackground(t);
+});
+
+// Camera choreography over 29.5s
+gm.camera('#world')
+  .shot(0,   { zoom: 0.95, offset: [0, -20] })
+  .shot(4.0, { zoom: 1.08, offset: [0, 40], duration: 2.2, ease: 'power2.out' })
+  .shot(10.0,{ zoom: 1.18, offset: [0, 120], duration: 2.0, ease: 'sine.inOut' })
+  .shot(17.0,{ zoom: 1.02, offset: [0, -40], duration: 2.5, ease: 'power2.inOut' })
+  .shot(24.0,{ zoom: 1.2, offset: [0, 60], duration: 2.0, ease: 'sine.in' });
+
+// 3D Phone Rotations & Timeline
+gm.timeline('.scene')
+  // Phone 3D tilt entrance
+  .fromTo('#phone-rig', 
+    { rotateY: 35, rotateX: 18, z: -250, opacity: 0 }, 
+    { rotateY: -12, rotateX: 8, z: 0, opacity: 1, duration: 1.2, ease: 'power3.out' }, 0.2)
+  // Continuous 3D rotation
+  .to('#phone-rig', 
+    { rotateY: 15, rotateX: -6, duration: 12.0, ease: 'sine.inOut' }, 1.5)
+  // Exploded view layer separation at 12s
+  .to('#layer-hardware', 
+    { z: -280, duration: 1.8, ease: 'power3.out' }, 12.0)
+  // Card 1 In and Out
+  .fromTo('#card-adblock', 
+    { opacity: 0, y: -50 }, 
+    { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 0.4)
+  .to('#card-adblock', 
+    { opacity: 0, duration: 0.6, ease: 'power2.in' }, 11.0)
+  // Card 2 In
+  .fromTo('#card-trap', 
+    { opacity: 0, y: 50 }, 
+    { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 11.8)
+  .to('#card-trap', 
+    { scale: 1.04, duration: 6.0, ease: 'sine.inOut' }, 13.0)
+  .to('#card-trap', 
+    { opacity: 0, duration: 0.8, ease: 'power2.in' }, 28.5);
+</script>
+</body>
+</html>

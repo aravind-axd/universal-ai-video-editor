@@ -1,0 +1,254 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="30" data-duration="3.0">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #07070a;
+    --ink: #ffffff;
+    --gold: #ffaa00;
+    --gold-glow: rgba(255, 170, 0, 0.6);
+    --metal: #c0c5ce;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Impact", "Bebas Neue", sans-serif;
+    overflow: hidden;
+    width: 1080px;
+    height: 1920px;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    perspective: 1200px;
+    overflow: hidden;
+  }
+  /* Canvas for 3D Ember Particles */
+  #particles {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* Volumetric Spotlights */
+  .spotlight {
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 900px;
+    height: 1600px;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255, 170, 0, 0.25) 0%, rgba(255, 100, 0, 0.08) 45%, transparent 75%);
+    filter: blur(40px);
+    z-index: 2;
+    pointer-events: none;
+  }
+  /* 3D Wireframe Barbell Plates in Background */
+  .bg-plates {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    opacity: 0.18;
+  }
+  .plate-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border: 4px dashed #ffaa00;
+    border-radius: 50%;
+    transform: translate(-50%, -50%) rotateX(65deg);
+  }
+  #pr1 { width: 850px; height: 850px; }
+  #pr2 { width: 620px; height: 620px; border-style: solid; border-width: 2px; }
+  #pr3 { width: 380px; height: 380px; border-width: 6px; }
+
+  /* 3D Camera / World Container */
+  #world {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transform-style: preserve-3d;
+  }
+  .kicker {
+    font-size: 32px;
+    letter-spacing: 0.45em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-shadow: 0 0 20px var(--gold-glow);
+    margin-bottom: 24px;
+    font-weight: 900;
+  }
+  .title-line {
+    font-size: 160px;
+    line-height: 0.92;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    text-align: center;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  #line1 {
+    color: #ffffff;
+    text-shadow: 0 10px 40px rgba(0,0,0,0.9), 0 0 35px rgba(255,255,255,0.4);
+  }
+  #line2 {
+    color: var(--gold);
+    font-size: 180px;
+    margin-top: 10px;
+    text-shadow: 0 15px 50px rgba(0,0,0,0.95), 0 0 50px var(--gold-glow);
+  }
+  /* Metallic Text Sheen */
+  .sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.85) 50%, transparent 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    pointer-events: none;
+  }
+  /* Shockwave Ring on Slam */
+  .shockwave {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200px;
+    height: 200px;
+    margin: -100px 0 0 -100px;
+    border: 8px solid var(--gold);
+    border-radius: 50%;
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+  }
+  /* Vignette & Grain */
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 40%, rgba(0,0,0,0.85) 90%);
+    z-index: 20;
+    pointer-events: none;
+  }
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    opacity: 0;
+    z-index: 30;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <canvas id="particles" width="1080" height="1920"></canvas>
+  <div class="spotlight" id="spotlight"></div>
+  <div class="bg-plates" id="plates">
+    <div class="plate-ring" id="pr1"></div>
+    <div class="plate-ring" id="pr2"></div>
+    <div class="plate-ring" id="pr3"></div>
+  </div>
+  <div class="shockwave" id="shockwave"></div>
+  <div id="world">
+    <div class="kicker" id="kicker">PHASE 01 // RELENTLESS</div>
+    <div class="title-line" id="line1">
+      <span>NO EXCUSES</span>
+      <span class="sheen" id="sheen1">NO EXCUSES</span>
+    </div>
+    <div class="title-line" id="line2">
+      <span>NO LIMITS</span>
+      <span class="sheen" id="sheen2">NO LIMITS</span>
+    </div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <div class="vignette"></div>
+</div>
+
+<script>
+// 3D Particles on Canvas
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+const particles = [];
+for (let i = 0; i < 75; i++) {
+  particles.push({
+    x: Math.random() * 1080,
+    y: Math.random() * 1920,
+    z: Math.random() * 800 + 200,
+    size: Math.random() * 4 + 1.5,
+    speedY: Math.random() * -2.5 - 1.2,
+    speedX: (Math.random() - 0.5) * 1.2,
+    opacity: Math.random() * 0.7 + 0.3
+  });
+}
+function drawParticles() {
+  ctx.clearRect(0, 0, 1080, 1920);
+  particles.forEach(p => {
+    p.y += p.speedY;
+    p.x += p.speedX;
+    if (p.y < 0) p.y = 1920;
+    if (p.x < 0) p.x = 1080;
+    if (p.x > 1080) p.x = 0;
+    const alpha = p.opacity * (1 - p.z / 1200);
+    ctx.fillStyle = `rgba(255, 185, 40, ${alpha})`;
+    ctx.shadowBlur = 10;
+    ctx.shadowColor = '#ffaa00';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  });
+}
+
+// givemotion Choreography
+gm.onFrame(() => {
+  drawParticles();
+});
+
+gm.camera('#world')
+  .shot(0, { scale: 0.85, z: -300 })
+  .shot(0.35, { scale: 1.05, z: 0, duration: 0.35, ease: 'power4.out' })
+  .shot(1.8, { scale: 1.15, z: 120, duration: 0.25, ease: 'back.out(2)' })
+  .shot(2.6, { scale: 1.25, z: 200, duration: 0.4, ease: 'sine.inOut' })
+  .shake(0.35, { amount: 16, duration: 0.35 })
+  .shake(1.8, { amount: 24, duration: 0.45 });
+
+gm.timeline('.scene')
+  // Flash on start
+  .fromTo('#flash', { opacity: 0.8 }, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 0)
+  // Plates rotate
+  .fromTo('#plates', { rotate: 0 }, { rotate: 60, duration: 3.0, ease: 'none' }, 0)
+  // Kicker reveals
+  .fromTo('#kicker', { opacity: 0, y: -40 }, { opacity: 1, y: 0, duration: 0.4, ease: 'expo.out' }, 0.1)
+  // Line 1: NO EXCUSES slams in at 0.35s
+  .fromTo('#line1', 
+    { scale: 2.8, opacity: 0, filter: 'blur(20px)', z: 500 }, 
+    { scale: 1, opacity: 1, filter: 'blur(0px)', z: 0, duration: 0.35, ease: 'power4.in' }, 0.05)
+  // Line 2: NO LIMITS punches in at 1.8s
+  .fromTo('#line2', 
+    { scale: 3.2, opacity: 0, filter: 'blur(25px)', z: 700 }, 
+    { scale: 1, opacity: 1, filter: 'blur(0px)', z: 0, duration: 0.3, ease: 'power4.in' }, 1.5)
+  // Shockwave expands at 1.8s
+  .fromTo('#shockwave',
+    { scale: 0.2, opacity: 1 },
+    { scale: 5.5, opacity: 0, duration: 0.65, ease: 'power3.out' }, 1.8)
+  // Flash on 2nd slam
+  .fromTo('#flash', { opacity: 0.65 }, { opacity: 0, duration: 0.3, ease: 'power2.out' }, 1.8)
+  // Metallic light sweeps across
+  .fromTo('#sheen1', { backgroundPosition: '200% 0' }, { backgroundPosition: '-200% 0', duration: 1.2, ease: 'sine.inOut' }, 0.4)
+  .fromTo('#sheen2', { backgroundPosition: '200% 0' }, { backgroundPosition: '-200% 0', duration: 1.1, ease: 'sine.inOut' }, 1.85);
+</script>
+</body>
+</html>

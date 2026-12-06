@@ -1,0 +1,217 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="30" data-duration="3.0">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #05060b;
+    --cyan: #00e5ff;
+    --cyan-glow: rgba(0, 229, 255, 0.65);
+    --gold: #ffd000;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: "Impact", "Bebas Neue", sans-serif;
+    overflow: hidden;
+    width: 1080px;
+    height: 1920px;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    perspective: 1400px;
+    overflow: hidden;
+  }
+  /* Cybernetic Gym Grid / Anatomy Canvas */
+  #cyber-canvas {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    z-index: 1;
+    pointer-events: none;
+  }
+  /* 3D Geometric Concentric Power Rings */
+  .hud-rings {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotateX(45deg);
+    z-index: 2;
+    pointer-events: none;
+  }
+  .ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #r1 { width: 950px; height: 950px; border: 3px solid rgba(0, 229, 255, 0.25); border-left-color: transparent; }
+  #r2 { width: 700px; height: 700px; border: 2px dashed rgba(255, 208, 0, 0.35); }
+  #r3 { width: 450px; height: 450px; border: 4px solid rgba(0, 229, 255, 0.4); border-top-color: transparent; }
+
+  /* 3D Kinetic World */
+  #world {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+    transform-style: preserve-3d;
+  }
+  .sub-tag {
+    font-size: 28px;
+    letter-spacing: 0.5em;
+    color: var(--cyan);
+    text-shadow: 0 0 15px var(--cyan-glow);
+    margin-bottom: 25px;
+    font-weight: 800;
+  }
+  .hero-word {
+    font-size: 190px;
+    line-height: 0.88;
+    letter-spacing: 0.05em;
+    color: var(--cyan);
+    text-shadow: 0 20px 60px rgba(0,0,0,0.9), 0 0 50px var(--cyan-glow);
+    position: relative;
+    white-space: nowrap;
+  }
+  .mid-line {
+    font-size: 80px;
+    letter-spacing: 0.2em;
+    color: var(--white);
+    margin: 18px 0;
+    text-shadow: 0 10px 30px rgba(0,0,0,0.9);
+    white-space: nowrap;
+  }
+  .bottom-line {
+    font-size: 130px;
+    line-height: 0.95;
+    letter-spacing: 0.04em;
+    color: var(--gold);
+    text-shadow: 0 15px 50px rgba(0,0,0,0.9), 0 0 40px rgba(255, 208, 0, 0.5);
+    white-space: nowrap;
+  }
+  .sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 35%, #fff 50%, transparent 65%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: #00e5ff;
+    opacity: 0;
+    z-index: 30;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  .vignette {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 50%, transparent 45%, rgba(0,0,0,0.9) 95%);
+    z-index: 20;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <canvas id="cyber-canvas" width="1080" height="1920"></canvas>
+  <div class="hud-rings" id="rings">
+    <div class="ring" id="r1"></div>
+    <div class="ring" id="r2"></div>
+    <div class="ring" id="r3"></div>
+  </div>
+  <div id="world">
+    <div class="sub-tag" id="subtag">[ MIND OVER MUSCLE ]</div>
+    <div class="hero-word" id="w1">
+      <span>DISCIPLINE</span>
+      <span class="sheen" id="sheen1">DISCIPLINE</span>
+    </div>
+    <div class="mid-line" id="w2">BUILDS WHAT</div>
+    <div class="bottom-line" id="w3">MOTIVATION CANNOT</div>
+  </div>
+  <div class="flash" id="flash"></div>
+  <div class="vignette"></div>
+</div>
+
+<script>
+// Athletic Wireframe Matrix on Canvas
+const canvas = document.getElementById('cyber-canvas');
+const ctx = canvas.getContext('2d');
+let time = 0;
+
+function drawCyber() {
+  ctx.clearRect(0, 0, 1080, 1920);
+  time += 0.04;
+  
+  // Dynamic Muscle Wave Lines in Perspective
+  ctx.lineWidth = 1.5;
+  for (let y = 300; y < 1700; y += 70) {
+    ctx.beginPath();
+    ctx.strokeStyle = `rgba(0, 229, 255, ${0.12 + Math.sin(time + y * 0.01) * 0.08})`;
+    for (let x = 0; x <= 1080; x += 30) {
+      const offset = Math.sin(time * 2 + x * 0.008 + y * 0.005) * 45;
+      if (x === 0) ctx.moveTo(x, y + offset);
+      else ctx.lineTo(x, y + offset);
+    }
+    ctx.stroke();
+  }
+  
+  // Floating Glowing Orbs
+  for (let i = 0; i < 20; i++) {
+    const ox = 540 + Math.cos(time + i) * (200 + i * 18);
+    const oy = 960 + Math.sin(time * 1.5 + i * 2) * (300 + i * 25);
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(0, 229, 255, 0.6)' : 'rgba(255, 208, 0, 0.5)';
+    ctx.beginPath();
+    ctx.arc(ox, oy, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+gm.onFrame(() => {
+  drawCyber();
+});
+
+gm.camera('#world')
+  .shot(0, { scale: 0.9, z: -250 })
+  .shot(0.3, { scale: 1.02, z: 0, duration: 0.35, ease: 'power4.out' })
+  .shot(1.5, { scale: 1.14, z: 120, duration: 0.3, ease: 'expo.out' })
+  .shot(2.6, { scale: 1.22, z: 200, duration: 0.4, ease: 'sine.inOut' })
+  .shake(0.3, { amount: 18, duration: 0.35 })
+  .shake(1.5, { amount: 22, duration: 0.4 });
+
+gm.timeline('.scene')
+  .fromTo('#flash', { opacity: 0.7 }, { opacity: 0, duration: 0.4, ease: 'power2.out' }, 0)
+  .fromTo('#rings', { rotate: 0 }, { rotate: -90, duration: 3.0, ease: 'none' }, 0)
+  .fromTo('#subtag', { opacity: 0, letterSpacing: '1.2em' }, { opacity: 1, letterSpacing: '0.5em', duration: 0.5, ease: 'expo.out' }, 0.05)
+  // DISCIPLINE slams at 0.25s
+  .fromTo('#w1',
+    { scale: 3.0, opacity: 0, filter: 'blur(30px)', z: 600 },
+    { scale: 1, opacity: 1, filter: 'blur(0px)', z: 0, duration: 0.35, ease: 'power4.in' }, 0.05)
+  // BUILDS WHAT slides in at 0.8s
+  .fromTo('#w2',
+    { y: 50, opacity: 0, filter: 'blur(10px)' },
+    { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.35, ease: 'expo.out' }, 0.8)
+  // MOTIVATION CANNOT slams at 1.5s
+  .fromTo('#w3',
+    { scale: 2.6, opacity: 0, filter: 'blur(20px)', z: 450 },
+    { scale: 1, opacity: 1, filter: 'blur(0px)', z: 0, duration: 0.3, ease: 'power4.in' }, 1.3)
+  .fromTo('#flash', { opacity: 0.5 }, { opacity: 0, duration: 0.25, ease: 'power2.out' }, 1.5)
+  .fromTo('#sheen1', { backgroundPosition: '200% 0' }, { backgroundPosition: '-200% 0', duration: 1.3, ease: 'sine.inOut' }, 0.35);
+</script>
+</body>
+</html>

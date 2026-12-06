@@ -1,0 +1,300 @@
+<!doctype html>
+<html data-width="1080" data-height="1920" data-fps="30" data-duration="16.0">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --bg: #030814;
+    --emerald: #10b981;
+    --emerald-glow: rgba(16, 185, 129, 0.7);
+    --cyan: #00f0ff;
+    --cyan-glow: rgba(0, 240, 255, 0.6);
+    --blue: #2563eb;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: #ffffff;
+    font-family: "Space Grotesk", Inter, sans-serif;
+    overflow: hidden;
+    width: 1080px;
+    height: 1920px;
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1920px;
+    perspective: 1500px;
+    background: radial-gradient(circle at 50% 45%, #051d2e 0%, #030814 85%);
+    overflow: hidden;
+  }
+  #shield-canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .tech-grid {
+    position: absolute;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(16, 185, 129, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(16, 185, 129, 0.05) 1px, transparent 1px);
+    background-size: 75px 75px;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* Fixed HUD outside camera world so it never clips */
+  .hud-header {
+    position: absolute;
+    top: 90px;
+    left: 80px;
+    right: 80px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid rgba(16, 185, 129, 0.4);
+    padding-bottom: 24px;
+    z-index: 50;
+  }
+  .hud-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: var(--emerald);
+    text-transform: uppercase;
+    text-shadow: 0 0 16px var(--emerald-glow);
+  }
+  .hud-tag {
+    font-size: 24px;
+    font-family: "JetBrains Mono", monospace;
+    color: #6ee7b7;
+  }
+
+  #world {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    transform-style: preserve-3d;
+  }
+
+  /* 3D Shield Centerpiece */
+  #shield-rig {
+    position: absolute;
+    top: 340px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 440px;
+    height: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    z-index: 20;
+  }
+  .shield-icon {
+    width: 320px;
+    height: 380px;
+    filter: drop-shadow(0 0 40px var(--emerald-glow));
+  }
+
+  /* Action Checklist Card */
+  #card-checklist {
+    position: absolute;
+    bottom: 200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 940px;
+    background: rgba(6, 18, 30, 0.92);
+    border: 2px solid rgba(16, 185, 129, 0.6);
+    border-radius: 32px;
+    padding: 44px 50px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(16, 185, 129, 0.25);
+    backdrop-filter: blur(20px);
+    z-index: 40;
+  }
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .badge-safe {
+    padding: 8px 22px;
+    background: rgba(16, 185, 129, 0.2);
+    border: 2px solid var(--emerald);
+    border-radius: 10px;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--emerald);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .card-head-title {
+    font-size: 40px;
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .checklist-items {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 28px;
+    color: #e2e8f0;
+    background: rgba(2, 6, 23, 0.6);
+    border: 1.5px solid #1e293b;
+    border-radius: 16px;
+    padding: 18px 24px;
+  }
+  .check-icon {
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--emerald);
+  }
+  .check-row span {
+    font-weight: 700;
+    color: #ffffff;
+  }
+</style>
+</head>
+<body>
+<div class="scene">
+  <canvas id="shield-canvas" width="1080" height="1920"></canvas>
+  <div class="tech-grid"></div>
+
+  <!-- Pinned HUD outside camera -->
+  <div class="hud-header">
+    <div class="hud-title">CYBER DEFENSE // MITIGATION</div>
+    <div class="hud-tag">STATUS: HARDENED</div>
+  </div>
+
+  <div id="world">
+    <!-- 3D Shield Hologram -->
+    <div id="shield-rig">
+      <svg class="shield-icon" viewBox="0 0 100 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 5L90 22V58C90 85 50 115 50 115C50 115 10 85 10 58V22L50 5Z" stroke="#10b981" stroke-width="4" fill="rgba(16, 185, 129, 0.15)"/>
+        <path d="M50 18L80 32V58C80 78 50 102 50 102C50 102 20 78 20 58V32L50 18Z" stroke="#00f0ff" stroke-width="2" fill="rgba(0, 240, 255, 0.08)"/>
+        <!-- Checkmark inside Shield -->
+        <path d="M35 58L46 69L66 45" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- Action Checklist -->
+    <div id="card-checklist">
+      <div class="card-top">
+        <span class="badge-safe">PROTECTION GUIDE</span>
+        <span class="card-head-title">HOW TO STAY SAFE</span>
+      </div>
+
+      <div class="checklist-items">
+        <div class="check-row">
+          <div class="check-icon">[✓]</div>
+          <div>Set Private DNS to <span>Automatic</span> or <span>Off</span></div>
+        </div>
+
+        <div class="check-row">
+          <div class="check-icon">[✓]</div>
+          <div>Never copy unknown <span>Ad-Block DNS profiles</span></div>
+        </div>
+
+        <div class="check-row">
+          <div class="check-icon">[✓]</div>
+          <div>Use encrypted <span>DNS-over-HTTPS (DoH)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('shield-canvas');
+const ctx = canvas.getContext('2d');
+
+const hexParticles = [];
+for (let i = 0; i < 35; i++) {
+  hexParticles.push({
+    x: Math.random() * 1080,
+    y: Math.random() * 1920,
+    r: Math.random() * 4 + 2,
+    alpha: Math.random() * 0.7 + 0.3,
+    vy: (Math.random() - 0.5) * 1.5,
+    vx: (Math.random() - 0.5) * 1.5
+  });
+}
+
+function drawShieldCanvas(t) {
+  ctx.clearRect(0, 0, 1080, 1920);
+
+  // Emerald green radial pulse behind shield
+  const cx = 540;
+  const cy = 600;
+  const pulse = Math.sin(t * 3.0) * 0.15 + 0.35;
+  const grad = ctx.createRadialGradient(cx, cy, 60, cx, cy, 450);
+  grad.addColorStop(0, `rgba(16, 185, 129, ${pulse})`);
+  grad.addColorStop(0.5, 'rgba(0, 240, 255, 0.15)');
+  grad.addColorStop(1, 'transparent');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 450, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Floating defense particles
+  for (let p of hexParticles) {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = 1080;
+    if (p.x > 1080) p.x = 0;
+    if (p.y < 0) p.y = 1920;
+    if (p.y > 1920) p.y = 0;
+
+    ctx.fillStyle = `rgba(16, 185, 129, ${p.alpha})`;
+    ctx.shadowColor = '#10b981';
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+}
+
+gm.onFrame((t) => {
+  drawShieldCanvas(t);
+});
+
+// Camera choreography
+gm.camera('#world')
+  .shot(0,   { zoom: 0.94, offset: [0, -20] })
+  .shot(3.0, { zoom: 1.05, offset: [0, 0], duration: 1.8, ease: 'sine.inOut' })
+  .shot(7.0, { zoom: 1.14, offset: [0, 40], duration: 2.0, ease: 'power2.out' })
+  .shot(12.0,{ zoom: 1.02, offset: [0, -20], duration: 1.8, ease: 'power2.inOut' })
+  .shot(14.5,{ zoom: 1.15, offset: [0, 10], duration: 1.5, ease: 'sine.in' });
+
+gm.timeline('.scene')
+  // Shield assemble entrance
+  .fromTo('#shield-rig', 
+    { scale: 0.5, opacity: 0, rotateY: 60, z: -300 }, 
+    { scale: 1.0, opacity: 1, rotateY: 0, z: 0, duration: 1.0, ease: 'back.out(1.7)' }, 0.2)
+  .to('#shield-rig', 
+    { rotateY: -10, rotateX: 6, duration: 8.0, ease: 'sine.inOut' }, 1.2)
+  // Checklist slide up
+  .fromTo('#card-checklist', 
+    { y: 70, opacity: 0 }, 
+    { y: 0, opacity: 1, duration: 0.8, ease: 'power3.out' }, 1.0)
+  .to('#card-checklist', 
+    { scale: 1.03, duration: 8.0, ease: 'sine.inOut' }, 2.0)
+  .to('#shield-rig', 
+    { opacity: 0, scale: 0.9, duration: 0.7, ease: 'power2.in' }, 15.3)
+  .to('#card-checklist', 
+    { opacity: 0, scale: 0.9, duration: 0.7, ease: 'power2.in' }, 15.3);
+</script>
+</body>
+</html>
